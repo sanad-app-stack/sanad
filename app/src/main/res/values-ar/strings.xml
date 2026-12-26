@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">سند</string>
+
+    <string name="greeting_morning">صباح الخير</string>
+    <string name="greeting_afternoon">مساء الخير</string>
+    <string name="greeting_evening">مساء الخير</string>
+
+    <string name="home_hero_title">مساعدك الشخصي</string>
+    <string name="home_hero_body">اسألني عن يومك، أو خليني أفكرك باللي جاي.</string>
+    <string name="action_start">ابدأ محادثة</string>
+
+    <string name="home_suggestion_today">إيه اللي عندي النهاردة؟</string>
+    <string name="home_suggestion_plan">ساعدني أخطط يومي</string>
+
+    <string name="home_today_title">النهاردة</string>
+    <string name="home_today_empty">مفيش حاجة متجدولة النهاردة.</string>
+    <string name="home_footer">نسخة 0.1.0 · مفتوحة المصدر بترخيص Apache 2.0</string>
+
+    <string name="chat_title">سند</string>
+    <string name="chat_input_hint">اكتب رسالة</string>
+    <string name="chat_empty_state">اكتب أي حاجة. دي أول نسخة، فالردود لسه شكل مؤقت.</string>
+    <string name="chat_engine_placeholder">ده رد مؤقت. التطبيق شغال أوفلاين بالكامل، ولسه مش متوصل بمحرك مساعد حقيقي.</string>
+
+    <string name="action_send">إرسال</string>
+    <string name="action_back">رجوع</string>
+</resources>
