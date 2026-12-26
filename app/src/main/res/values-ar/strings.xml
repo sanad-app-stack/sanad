@@ -48,14 +48,14 @@
     <string name="settings_model_toggle_hint">التذكيرات بتشتغل من غير أي مفتاح. الموديل بيضيف المحادثة الحرة.</string>
     <string name="settings_key_title">مفتاح الـ API</string>
     <string name="settings_key_hint">الصق المفتاح هنا</string>
-    <string name="settings_key_help">هات مفتاح مجاني من aistudio.google.com. بيتخزن مشفر على التليفون، وبيتبعت لجوجل بس.</string>
+    <string name="settings_key_help">اعمل مفتاح مجاني من console.groq.com أو openrouter.ai. بيتخزن مشفر على التليفون، وبيتبعت للمزود بتاعه بس.</string>
     <string name="settings_model_title">الموديل</string>
     <string name="settings_save">حفظ</string>
     <string name="settings_saved">اتحفظ</string>
     <string name="settings_clear">امسح المفتاح</string>
     <string name="settings_offline_title">النسخة دي أوفلاين</string>
     <string name="settings_offline_body">النسخة دي مش بتوصل بالإنترنت خالص، فمفيش مفتاح هنا. نزّل نسخة الأونلاين من نفس التطبيق عشان تشغل الموديل.</string>
-    <string name="settings_privacy">من غير مفتاح التطبيق مش بيبعت أي حاجة لأي مكان. بمفتاح، اللي بتكتبه في المحادثة بس هو اللي بيروح لجوجل، ومعاه مواعيد التذكيرات كسياق.</string>
+    <string name="settings_privacy">من غير مفتاح التطبيق مش بيبعت أي حاجة لأي مكان. بمفتاح، اللي بتكتبه في المحادثة بس هو اللي بيروح للمزود اللي وصّلته، ومعاه مواعيد التذكيرات كسياق.</string>
     <string name="engine_key_missing">محتاج مفتاح الأول. افتح الإعدادات وحط مفتاحك.</string>
     <string name="engine_key_rejected">المفتاح مش مقبول. راجع المفتاح في الإعدادات.</string>
     <string name="engine_rate_limited">وصلت لحد الاستخدام المجاني دلوقتي. جرب تاني بعد شوية.</string>

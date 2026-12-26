@@ -48,14 +48,14 @@
     <string name="settings_model_toggle_hint">Reminders work with no key at all. The model adds open conversation.</string>
     <string name="settings_key_title">API key</string>
     <string name="settings_key_hint">Paste your key</string>
-    <string name="settings_key_help">Get a free key at aistudio.google.com. It is stored encrypted on this phone and only sent to Google.</string>
+    <string name="settings_key_help">Create a free key at console.groq.com or openrouter.ai. It is stored encrypted on this phone and only sent to the provider it belongs to.</string>
     <string name="settings_model_title">Model</string>
     <string name="settings_save">Save</string>
     <string name="settings_saved">Saved</string>
     <string name="settings_clear">Remove key</string>
     <string name="settings_offline_title">This build is offline</string>
     <string name="settings_offline_body">This build has no network access at all, so there is no key here. Install the online build of the same app to use the model.</string>
-    <string name="settings_privacy">Without a key the app never sends anything anywhere. With a key, only what you type in the conversation goes to Google, plus the reminder times shown to it as context.</string>
+    <string name="settings_privacy">Without a key the app never sends anything anywhere. With a key, only what you type in the conversation goes to the provider you connected, plus the reminder times shown to it as context.</string>
     <string name="engine_key_missing">I need a key first. Open settings and add yours.</string>
     <string name="engine_key_rejected">The key was rejected. Check it in settings.</string>
     <string name="engine_rate_limited">That is the free limit for now. Try again in a little while.</string>

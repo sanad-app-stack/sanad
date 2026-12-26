@@ -11,3 +11,6 @@ captures/
 *.aab
 *.keystore
 !debug.keystore
+
+# release binaries are attached here on purpose
+!dist/*.apk
