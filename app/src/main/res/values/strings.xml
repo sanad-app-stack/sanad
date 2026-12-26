@@ -35,7 +35,7 @@
 
     <string name="home_today_title">Today</string>
     <string name="home_today_empty">Nothing scheduled today.</string>
-    <string name="home_footer">Version 0.4.0 · Open source under Apache 2.0</string>
+    <string name="home_footer">Version 0.5.0 · Open source under Apache 2.0</string>
 
     <string name="chat_title">Sanad</string>
     <string name="chat_input_hint">Write a message</string>
@@ -69,5 +69,11 @@
     <string name="settings_free_note">Every provider here has a free tier. The app stops by itself when a daily limit is reached and moves to the next one. It never pays for anything.</string>
     <string name="engine_all_exhausted">The free limits for today are done, or there is no connection. I will keep setting and reading your reminders meanwhile.</string>
 
+    <string name="settings_test">Test connection</string>
+    <string name="settings_testing">Testing…</string>
+    <string name="settings_test_ok">The model replied: %1$s</string>
+    <string name="settings_test_auth">The key was rejected. Check it and save again.</string>
+    <string name="settings_test_quota">The daily limit is done for this provider.</string>
+    <string name="settings_test_net">Could not reach the provider. Check the connection or the model name.</string>
     <string name="action_back">Back</string>
 </resources>

@@ -12,8 +12,8 @@ android {
         applicationId = "app.sanad"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "0.4.0"
+        versionCode = 6
+        versionName = "0.5.0"
     }
 
     // Two builds from one source: "offline" has no INTERNET permission at all,

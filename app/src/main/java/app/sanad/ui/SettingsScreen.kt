@@ -38,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,8 +49,13 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import app.sanad.BuildConfig
 import app.sanad.R
+import app.sanad.assistant.AssistantEngine
+import app.sanad.assistant.OpenAiEngine
+import app.sanad.assistant.ProviderAuthException
 import app.sanad.assistant.ProviderId
+import app.sanad.assistant.QuotaExceededException
 import app.sanad.assistant.SettingsStore
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
@@ -180,7 +186,15 @@ private fun ProviderCard(provider: ProviderId, settings: SettingsStore) {
     var key by remember { mutableStateOf(settings.key(provider)) }
     var model by remember { mutableStateOf(settings.model(provider)) }
     var saved by remember { mutableStateOf(false) }
+    var testing by remember { mutableStateOf(false) }
+    var testResult by remember { mutableStateOf<String?>(null) }
+    var testOk by remember { mutableStateOf(false) }
     val usage = settings.usageToday(provider)
+    val scope = rememberCoroutineScope()
+    val okTemplate = stringResource(R.string.settings_test_ok)
+    val authFailed = stringResource(R.string.settings_test_auth)
+    val quotaFailed = stringResource(R.string.settings_test_quota)
+    val netFailed = stringResource(R.string.settings_test_net)
 
     SettingsCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -280,6 +294,62 @@ private fun ProviderCard(provider: ProviderId, settings: SettingsStore) {
                 text = stringResource(R.string.settings_saved),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.primary,
+            )
+        }
+
+        Spacer(Modifier.height(6.dp))
+
+        TextButton(
+            onClick = {
+                settings.setKey(provider, key)
+                settings.setModel(provider, model)
+                saved = true
+                testing = true
+                testResult = null
+                scope.launch {
+                    val engine: AssistantEngine = when (provider) {
+                        ProviderId.GROQ -> OpenAiEngine(
+                            baseUrl = "https://api.groq.com/openai/v1",
+                            settings = settings,
+                            provider = provider,
+                        )
+
+                        ProviderId.OPENROUTER -> OpenAiEngine(
+                            baseUrl = "https://openrouter.ai/api/v1",
+                            settings = settings,
+                            provider = provider,
+                        )
+                    }
+                    val result = runCatching { engine.reply("قل أهلاً في جملة قصيرة") }
+                    testOk = result.isSuccess
+                    testResult = result.fold(
+                        onSuccess = { okTemplate.format(it) },
+                        onFailure = { error ->
+                            when (error) {
+                                is ProviderAuthException -> authFailed
+                                is QuotaExceededException -> quotaFailed
+                                else -> netFailed
+                            }
+                        },
+                    )
+                    testing = false
+                }
+            },
+            enabled = key.isNotBlank() && !testing,
+        ) {
+            Text(
+                text = stringResource(
+                    if (testing) R.string.settings_testing else R.string.settings_test,
+                ),
+                color = if (key.isNotBlank()) colors.primary else colors.onSurfaceVariant,
+            )
+        }
+
+        testResult?.let { text ->
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (testOk) colors.primary else colors.onSurfaceVariant,
             )
         }
     }

@@ -35,7 +35,7 @@
 
     <string name="home_today_title">النهاردة</string>
     <string name="home_today_empty">مفيش حاجة متجدولة النهاردة.</string>
-    <string name="home_footer">نسخة 0.4.0 · مفتوحة المصدر بترخيص Apache 2.0</string>
+    <string name="home_footer">نسخة 0.5.0 · مفتوحة المصدر بترخيص Apache 2.0</string>
 
     <string name="chat_title">سند</string>
     <string name="chat_input_hint">اكتب رسالة</string>
@@ -69,5 +69,11 @@
     <string name="settings_free_note">كل المزودين هنا ليهم استخدام مجاني. التطبيق بيوقف لوحده لما حد الاستخدام اليومي يخلص وبيحوّل للتالي. ومش بيدفع أي حاجة أبدًا.</string>
     <string name="engine_all_exhausted">الاستخدام المجاني بتاع النهاردة خلص، أو مفيش اتصال. وهفضل أحطلك تذكيرات وأقراها لحد بكرة.</string>
 
+    <string name="settings_test">اختبار الاتصال</string>
+    <string name="settings_testing">بيجرب…</string>
+    <string name="settings_test_ok">الموديل رد: %1$s</string>
+    <string name="settings_test_auth">المفتاح مرفوض. راجعه واحفظه تاني.</string>
+    <string name="settings_test_quota">الحد اليومي بتاع المزود ده خلص.</string>
+    <string name="settings_test_net">مش قادر أوصل للمزود. اتأكد من النت ومن اسم الموديل.</string>
     <string name="action_back">رجوع</string>
 </resources>
