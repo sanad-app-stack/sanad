@@ -72,7 +72,7 @@ fun RemindersScreen(
 
     val parsed = remember(draft) { TimeParser.parse(draft) }
     val formatter = remember(locale) {
-        DateTimeFormatter.ofPattern("EEEE d MMMM yyyy · h:mm a", locale)
+        android.icu.text.SimpleDateFormat(app.sanad.reminders.ReminderFormatter.PATTERN, locale)
     }
 
     BackHandler(onBack = onBack)
@@ -109,7 +109,7 @@ fun RemindersScreen(
             AddReminderCard(
                 draft = draft,
                 onDraftChange = { draft = it },
-                preview = parsed?.at?.format(formatter),
+                preview = parsed?.at?.toInstant()?.let { formatter.format(java.util.Date.from(it)) },
                 onCancel = {
                     adding = false
                     draft = ""
@@ -187,15 +187,13 @@ fun RemindersScreen(
 @Composable
 private fun ReminderRow(
     reminder: Reminder,
-    formatter: DateTimeFormatter,
+    formatter: android.icu.text.SimpleDateFormat,
     onDelete: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(22.dp)
     val whenText = remember(reminder.atMillis) {
-        Instant.ofEpochMilli(reminder.atMillis)
-            .atZone(ZoneId.systemDefault())
-            .format(formatter)
+        formatter.format(java.util.Date(reminder.atMillis))
     }
 
     Row(

@@ -66,7 +66,7 @@ fun HomeScreen(
     val locale = remember(context) { context.resources.configuration.locales[0] }
     val today = remember(locale) {
         runCatching {
-            LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale))
+            android.icu.text.SimpleDateFormat("EEEE d MMMM yyyy", locale).format(java.util.Date())
         }.getOrDefault("")
     }
 
@@ -223,13 +223,11 @@ private fun RemindersCard(reminders: List<Reminder>, onOpen: () -> Unit) {
     val context = LocalContext.current
     val locale = remember(context) { context.resources.configuration.locales[0] }
     val formatter = remember(locale) {
-        DateTimeFormatter.ofPattern("EEEE d MMMM yyyy · h:mm a", locale)
+        android.icu.text.SimpleDateFormat(app.sanad.reminders.ReminderFormatter.PATTERN, locale)
     }
 
     val next = reminders.firstOrNull()
-    val nextLabel = next?.let {
-        Instant.ofEpochMilli(it.atMillis).atZone(ZoneId.systemDefault()).format(formatter)
-    }
+    val nextLabel = next?.let { formatter.format(java.util.Date(it.atMillis)) }
 
     Column(
         modifier = Modifier

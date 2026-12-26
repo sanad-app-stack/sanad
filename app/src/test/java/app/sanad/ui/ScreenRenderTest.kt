@@ -82,6 +82,9 @@ class ScreenRenderTest {
     @Test
     fun remindersArabic() {
         arabic()
+        println("DEBUG config locale = " + paparazzi.context.resources.configuration.locales[0])
+        println("DEBUG default locale = " + Locale.getDefault())
+        println("DEBUG month = " + java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", paparazzi.context.resources.configuration.locales[0])))
         paparazzi.snapshot(name = "reminders-ar") {
             SanadTheme(darkTheme = false) {
                 RemindersScreen(
