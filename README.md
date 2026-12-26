@@ -1,106 +1,116 @@
 # سند · Sanad
 
-An open-source personal assistant for Android. Kotlin, Jetpack Compose, and a
-quiet interface in the spirit of iOS: one calm screen, generous type, a
-restrained palette, and a single primary action.
+مساعد شخصي على أندرويد، عربي أولًا، مفتوح المصدر، وبيشتغل على تليفونك.
 
-**Status: 0.1.0, early scaffold.** The screens, theme, navigation, and Arabic /
-English localization are real and the app builds and runs. The assistant itself
-is not connected to any engine yet: `OfflineEngine` answers with a placeholder
-line so the conversation screen works end to end, fully offline.
+Sanad is an Arabic-first personal assistant for Android. It remembers your
+dates, reminds you out loud, listens when you talk, and can hold a conversation
+with a free AI model **you** connect with **your own** key. Everything that can
+stay on the phone stays on the phone.
 
-| Arabic | English |
-| --- | --- |
-| ![Home screen, Arabic](docs/home-ar.png) | ![Home screen, English](docs/home-en.png) |
+| الرئيسية | التذكيرات | الإعدادات |
+| --- | --- | --- |
+| ![home](docs/home-ar.png) | ![reminders](docs/reminders-ar.png) | ![settings](docs/settings-ar.png) |
 
-## What works today
+---
 
-- Home screen: time-based greeting, date, one primary action, two prompt
-  suggestions that open the conversation with that text, and a quiet "Today" card.
-- Conversation screen: message list, input field, send action, auto-scroll.
-- Full RTL layout and Arabic strings; English strings as the default locale.
-- Light and dark colour schemes.
-- No network permission, no analytics, no third-party SDKs.
+## بالعربي
 
-## Build
+### بيعمل إيه
+- **تذكيرات**: "فكرني بكرة الساعة ٥" أو "بعد ساعتين". التطبيق يفهم العربي والإنجليزي، والأرقام العربي (٥)، ويحط منبه في النظام وينبهك في ميعاده.
+- **بيرد بصوت**: كل رد بيتقرا بصوت التليفون نفسه. مجاني وبدون إنترنت.
+- **بيسمعك**: زرار الميكروفون بيحوّل كلامك لنص، وتقدر تعدله قبل ما تبعته.
+- **محادثة حرة**: لو حطيت مفتاح لموديل مجاني، بيقدر يتكلم معاك. من غير مفتاح، بيقولك بصراحة إنه بيعرف يعمل تذكيرات بس.
+- **عربي وإنجليزي**: كل الشاشات في الاتجاهين، والواجهة بتتقلب لوحدها.
 
-Requirements:
+### بيعمل إيه ومش بيعمل إيه
+مش زي مساعد بيشتغل على حساباتك (إيميل، تقويم، حجوزات، فلوس). التطبيق ملوش وصول
+لأي حساب، ومش بيقرا رسايلك ولا تقويمك ولا بيحجز ولا بيدفع. اللي بيعمله: يفتكر،
+يفكّرك، يسمعك، ويتكلم معاك. أي حاجة تانية خارج نطاقه، وده مقصود.
 
-- JDK 17
-- Android SDK with `platforms;android-34` and `build-tools;34.0.0`
+### الخصوصية: إيه اللي بيخرج من التليفون
+- من غير مفتاح: **مفيش أي حاجة بتخرج**. نسخة `offline` مش فيها إذن إنترنت أصلًا، فالتطبيق مش قادر يتصل بأي حاجة.
+- بمفتاح: اللي بتكتبه في المحادثة بس هو اللي بيتبعت للموديل اللي انت اخترته، ومعاه مواعيد تذكيراتك كسياق. مفيش تحليلات، مفيش SDK تبع طرف تالت، ومفيش تسجيل للمحادثات.
+- المفاتيح متخزنة مشفّرة على التليفون بمفتاح جوّه Android Keystore. مش بتتكتب في أي log، ومش بتتبعت لأي مكان غير المزود بتاعها.
+- التذكيرات كلها في قاعدة بيانات محلية على التليفون.
 
-```bash
-export ANDROID_HOME=/path/to/android-sdk   # or write sdk.dir in local.properties
-./gradlew assembleDebug
-```
+### المجاني، وبس
+كل المزودين في الإعدادات ليهم استخدام مجاني. التطبيق بيحسب كل طلب على التليفون،
+وبيوقف المزود لما يوصل لحدّه اليومي، وبيحوّل للتالي، ولما الكل يخلص بيرجع
+للتذكيرات وبقولك كده بصراحة. **التطبيق مش بيدفع فلوس ولا بيقدر**، حتى لو مزود
+غيّر خطته المجانية.
 
-The APK lands in `app/build/outputs/apk/debug/app-debug.apk`. It is signed with
-the standard debug key, so it can be sideloaded without a developer account:
-
-```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
-
-or copy the file to the phone and open it, allowing installs from that source
-when Android asks.
-
-A release build needs your own signing key; nothing else changes.
-
-## Screenshot tests
-
-The screens are rendered to PNG on the JVM with
-[Paparazzi](https://github.com/cashapp/paparazzi), so no emulator is needed:
+### البناء
+محتاج JDK 17 و Android SDK 34:
 
 ```bash
-./gradlew :app:testDebugUnitTest --tests "app.sanad.ui.ScreenRenderTest"
+export ANDROID_HOME=/path/to/android-sdk
+./gradlew assembleOfflineDebug   # نسخة من غير إنترنت
+./gradlew assembleOnlineDebug    # نسخة فيها الموديل
 ```
 
-Images land in `app/build/reports/paparazzi/debug/images/`.
+الملفات في `app/build/outputs/apk/`. النسخ موقّعة بمفتاح debug، فتقدر تنزلها على
+تليفونك على طول من غير حساب مطوّر.
 
-## Project layout
+---
 
+## In English
+
+### What it does
+- **Reminders** from plain Arabic or English: "فكرني بكرة الساعة ٥", "after 30 minutes", "thursday at 7pm". Arabic-Indic digits included. A real system alarm and a notification at the right time.
+- **Spoken replies** with the phone's own text-to-speech. Free and offline.
+- **Voice input**: the mic turns speech into text you can check before sending.
+- **Free conversation** when you add a key for a free model. Without a key the app says plainly that it can only set and read reminders.
+- **Arabic and English** throughout, with automatic right-to-left layout.
+
+### What it does not do
+It is not a hosted assistant wired into your accounts. It has no access to your
+mail, calendar, bookings or money. It does not read your inbox, book anything or
+pay for anything. It remembers, reminds, listens and talks. That is the whole
+scope, on purpose.
+
+### Privacy: exactly what leaves the phone
+- With no key: **nothing**. The `offline` build has no INTERNET permission at all, so it cannot make a request even if the code tried.
+- With a key: only the text you type in the conversation, plus your upcoming reminder times as context, go to the model you configured. No analytics, no third-party SDKs, no conversation logs.
+- Keys are encrypted on the phone with a key held in the Android Keystore. They are never logged and never sent anywhere except their own provider.
+- Reminders live in a local database on the phone.
+
+### Free, and unable to spend
+Every provider in settings has a free tier. The app counts requests on the
+device, stops a provider when its daily cap is reached, moves to the next one,
+and falls back to reminders-only when all of them are done, saying so plainly.
+It has no billing path: there is nothing in the app that can pay.
+
+### Build
+Requires JDK 17 and Android SDK 34:
+
+```bash
+export ANDROID_HOME=/path/to/android-sdk
+./gradlew assembleOfflineDebug   # no network permission
+./gradlew assembleOnlineDebug    # with the model
+```
+
+APKs land in `app/build/outputs/apk/`. They are signed with the standard debug
+key, so they can be sideloaded without a developer account.
+
+### Screenshot tests
+The screens render to PNG on the JVM with Paparazzi, no emulator needed:
+
+```bash
+./gradlew :app:testOnlineDebugUnitTest --tests "app.sanad.ui.ScreenRenderTest"
+```
+
+### Project layout
 ```
 app/src/main/java/app/sanad/
-  MainActivity.kt              entry point, edge-to-edge, theme
-  assistant/AssistantEngine.kt the engine contract + the offline placeholder
-  ui/SanadApp.kt               two routes: home and chat
-  ui/HomeScreen.kt             greeting, primary action, suggestions, today card
-  ui/ChatScreen.kt             conversation list and composer
-  ui/SanadMark.kt              the speech-bubble mark, drawn with Canvas
-  ui/theme/Theme.kt            colour schemes and type scale
-app/src/main/res/values/       English strings
-app/src/main/res/values-ar/    Arabic strings
+  MainActivity.kt          entry point
+  assistant/               engines: local reminders, Gemini, OpenAI-compatible,
+                           the provider router with daily caps, the speaker
+  reminders/               SQLite store, alarms, notification, time parser
+  ui/                      home, chat, reminders, settings, theme
+app/src/main/res/values/   English strings
+app/src/main/res/values-ar/ Arabic strings
+app/src/online/            manifest overlay that adds INTERNET, and only there
 ```
 
-## Design notes
-
-- **Palette:** paper `#FAF9F6`, ink `#16181A`, one calm green `#2F6B57`, warm
-  hairline `#E7E3DB`. Dark mode keeps the same relationships at low luminance.
-- **Type:** 34sp display, 22sp headline, 17sp body, 15sp secondary. Letter
-  spacing is zero throughout, because tracking breaks the joined letters of
-  Arabic script.
-- **Shape:** 28dp hero card, 24dp cards, 18dp button, 22dp bubbles.
-- **One primary action per screen.** Everything else is quiet by comparison.
-
-## Adding a real assistant
-
-`AssistantEngine` is the only seam:
-
-```kotlin
-interface AssistantEngine {
-    suspend fun reply(prompt: String): String
-}
-```
-
-Implement it (an on-device model, a server, a rule engine) and hand it to
-`ChatScreen` where `OfflineEngine` is created today. Nothing else has to change.
-
-## Localization
-
-Strings live in `app/src/main/res/values/` (English) and
-`app/src/main/res/values-ar/` (Arabic). Add a folder per language and the app
-picks it up; the layout mirrors automatically through `supportsRtl`.
-
-## Licence
-
+### Licence
 Apache License 2.0. See [LICENSE](LICENSE).

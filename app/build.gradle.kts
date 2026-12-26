@@ -12,8 +12,22 @@ android {
         applicationId = "app.sanad"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 4
+        versionName = "0.3.0"
+    }
+
+    // Two builds from one source: "offline" has no INTERNET permission at all,
+    // "online" adds it and a settings screen for the user's own API key.
+    flavorDimensions += "mode"
+    productFlavors {
+        create("offline") {
+            dimension = "mode"
+            buildConfigField("boolean", "ONLINE", "false")
+        }
+        create("online") {
+            dimension = "mode"
+            buildConfigField("boolean", "ONLINE", "true")
+        }
     }
 
     buildTypes {
@@ -40,6 +54,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     composeOptions {
@@ -69,6 +84,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("androidx.security:security-crypto:1.0.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 

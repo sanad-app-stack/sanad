@@ -64,7 +64,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -72,12 +71,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import app.sanad.R
+import app.sanad.BuildConfig
+import app.sanad.assistant.EngineStrings
+import app.sanad.assistant.HybridEngine
 import app.sanad.assistant.LocalEngine
+import app.sanad.assistant.ProviderId
+import app.sanad.assistant.ProviderRouter
+import app.sanad.assistant.SettingsStore
+import app.sanad.reminders.ReminderFormatter
 import app.sanad.assistant.Speaker
 import app.sanad.reminders.AlarmScheduler
 import app.sanad.reminders.ReminderStore
 import kotlinx.coroutines.launch
 import java.util.Locale
+
+private const val KEY_MIC_DISCLOSURE = "mic_disclosure_seen"
 
 data class ChatMessage(val text: String, val fromUser: Boolean)
 
@@ -86,34 +94,65 @@ fun ChatScreen(
     onBack: () -> Unit,
     store: ReminderStore,
     scheduler: AlarmScheduler,
+    settings: SettingsStore,
     onReminderChanged: () -> Unit,
     initialPrompt: String? = null,
+    initialMessages: List<ChatMessage> = emptyList(),
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = remember(context) { context.resources.configuration.locales[0] }
 
-    val capabilityNote = stringResource(R.string.capability_note)
-    val createdTemplate = stringResource(R.string.reminder_created)
+    val engineStrings = EngineStrings(
+        capabilityNote = stringResource(R.string.capability_note),
+        reminderCreated = stringResource(R.string.reminder_created),
+        allExhausted = stringResource(R.string.engine_all_exhausted),
+    )
     val micDenied = stringResource(R.string.mic_permission_denied)
     val micLabel = stringResource(R.string.action_mic)
+    val micDisclosure = stringResource(R.string.mic_disclosure)
+    val prefs = remember { context.getSharedPreferences("sanad", android.content.Context.MODE_PRIVATE) }
+    var disclosureSeen by remember { mutableStateOf(prefs.getBoolean(KEY_MIC_DISCLOSURE, false)) }
 
-    val engine = remember(capabilityNote, createdTemplate) {
-        LocalEngine(
-            store = store,
-            scheduler = scheduler,
-            capabilityNote = capabilityNote,
-            createdTemplate = createdTemplate,
-            locale = locale,
-        )
+    val useModel = remember { mutableStateOf(settings.useModel) }
+    val localEngine = remember(engineStrings, locale) {
+        LocalEngine(store = store, scheduler = scheduler, strings = engineStrings, locale = locale)
     }
+    val hasKey = remember { ProviderId.values().any { settings.key(it).isNotBlank() } }
+    val engine = remember(useModel.value, locale, hasKey) {
+        val remote = if (BuildConfig.ONLINE && useModel.value && hasKey) {
+            ProviderRouter(settings = settings, strings = engineStrings) {
+                buildString {
+                    append("انت سند، مساعد شخصي على تليفون المستخدم. ")
+                    append("اتكلم بالعربي المصري البسيط، ولو المستخدم كتب بلغة تانية رد بنفس لغته. ")
+                    append("خلي الردود قصيرة، جملتين أو تلاتة، لأنها بتتقرا بصوت عالي. ")
+                    append("متقولش إنك موديل من جوجل ولا تشرح ازاي شغال، ولو مش عارف حاجة قول مش عارف.")
+                    val upcoming = store.upcoming().take(5)
+                    if (upcoming.isNotEmpty()) {
+                        append("\n\nتذكيرات المستخدم الجاية:\n")
+                        upcoming.forEach { reminder ->
+                            append("- ")
+                            append(ReminderFormatter.format(reminder.atMillis, locale))
+                            append(": ")
+                            append(reminder.title)
+                            append("\n")
+                        }
+                    }
+                }
+            }
+        } else {
+            null
+        }
+        HybridEngine(local = localEngine, remote = remote)
+    }
+
     val speaker = remember { Speaker(context) }
     DisposableEffect(Unit) {
         onDispose { speaker.shutdown() }
     }
 
-    val messages = remember { mutableStateListOf<ChatMessage>() }
+    val messages = remember { mutableStateListOf<ChatMessage>().apply { addAll(initialMessages) } }
     var input by rememberSaveable { mutableStateOf("") }
     var thinking by remember { mutableStateOf(false) }
     var hint by remember { mutableStateOf<String?>(null) }
@@ -145,6 +184,14 @@ fun ChatScreen(
                 ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
                 ?.firstOrNull()
             if (!spoken.isNullOrBlank()) input = spoken
+        }
+    }
+
+    fun showDisclosureOnce() {
+        if (!disclosureSeen) {
+            disclosureSeen = true
+            prefs.edit().putBoolean(KEY_MIC_DISCLOSURE, true).apply()
+            hint = micDisclosure
         }
     }
 
@@ -292,6 +339,7 @@ fun ChatScreen(
             Spacer(Modifier.width(8.dp))
             FilledIconButton(
                 onClick = {
+                    showDisclosureOnce()
                     val granted = ContextCompat.checkSelfPermission(
                         context,
                         Manifest.permission.RECORD_AUDIO,

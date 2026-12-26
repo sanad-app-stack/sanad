@@ -2,7 +2,10 @@ package app.sanad.ui
 
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import app.sanad.assistant.SettingsStore
+import app.sanad.reminders.AlarmScheduler
 import app.sanad.reminders.Reminder
+import app.sanad.reminders.ReminderStore
 import app.sanad.ui.theme.SanadTheme
 import org.junit.Rule
 import org.junit.Test
@@ -13,7 +16,7 @@ import java.util.Locale
  * Renders the screens to PNG on the JVM with Paparazzi (Android layoutlib).
  * No emulator or device is needed. Run with:
  *
- *     ./gradlew :app:testDebugUnitTest --tests "app.sanad.ui.ScreenRenderTest"
+ *     ./gradlew :app:testOnlineDebugUnitTest --tests "app.sanad.ui.ScreenRenderTest"
  *
  * PNGs land in app/build/reports/paparazzi/images/.
  */
@@ -24,6 +27,16 @@ class ScreenRenderTest {
         deviceConfig = DeviceConfig.PIXEL_6.copy(locale = "ar-rEG", softButtons = false),
         theme = "android:Theme.Material.Light.NoActionBar",
     )
+
+    private fun arabic() {
+        Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+        paparazzi.unsafeUpdateConfig(DeviceConfig.PIXEL_6.copy(locale = "ar-rEG", softButtons = false))
+    }
+
+    private fun english() {
+        Locale.setDefault(Locale.forLanguageTag("en-US"))
+        paparazzi.unsafeUpdateConfig(DeviceConfig.PIXEL_6.copy(locale = "en-rUS", softButtons = false))
+    }
 
     private fun sampleReminders(): List<Reminder> {
         val base = ZonedDateTime.now().plusHours(3)
@@ -36,13 +49,14 @@ class ScreenRenderTest {
 
     @Test
     fun homeScreenArabic() {
-        Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+        arabic()
         paparazzi.snapshot(name = "home-ar") {
             SanadTheme(darkTheme = false) {
                 HomeScreen(
                     onStartChat = {},
                     onSuggestion = {},
                     onOpenReminders = {},
+                    onOpenSettings = {},
                     reminders = sampleReminders(),
                 )
             }
@@ -51,14 +65,14 @@ class ScreenRenderTest {
 
     @Test
     fun homeScreenEnglish() {
-        Locale.setDefault(Locale.forLanguageTag("en-US"))
-        paparazzi.unsafeUpdateConfig(DeviceConfig.PIXEL_6.copy(locale = "en-rUS", softButtons = false))
+        english()
         paparazzi.snapshot(name = "home-en") {
             SanadTheme(darkTheme = false) {
                 HomeScreen(
                     onStartChat = {},
                     onSuggestion = {},
                     onOpenReminders = {},
+                    onOpenSettings = {},
                     reminders = emptyList(),
                 )
             }
@@ -67,8 +81,7 @@ class ScreenRenderTest {
 
     @Test
     fun remindersArabic() {
-        Locale.setDefault(Locale.forLanguageTag("ar-EG"))
-        paparazzi.unsafeUpdateConfig(DeviceConfig.PIXEL_6.copy(locale = "ar-rEG", softButtons = false))
+        arabic()
         paparazzi.snapshot(name = "reminders-ar") {
             SanadTheme(darkTheme = false) {
                 RemindersScreen(
@@ -82,4 +95,20 @@ class ScreenRenderTest {
             }
         }
     }
+
+    @Test
+    fun settingsArabic() {
+        arabic()
+        paparazzi.snapshot(name = "settings-ar") {
+            SanadTheme(darkTheme = false) {
+                SettingsScreen(
+                    settings = SettingsStore(paparazzi.context),
+                    onBack = {},
+                )
+            }
+        }
+    }
+
+    // The conversation screen needs a live reminder store and settings store,
+    // which layoutlib cannot provide. It is exercised on a device instead.
 }

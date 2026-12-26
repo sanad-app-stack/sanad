@@ -28,13 +28,14 @@
     <string name="notification_channel_description">تنبيهات التذكيرات اللي بتحددها</string>
     <string name="capability_note">أقدر أحطلك تذكيرات وأقراها لك، لكن مش أقدر أتكلم معاك بحرية لحد ما تضيف مفتاح من الإعدادات.</string>
     <string name="action_mic">اتكلم</string>
+    <string name="mic_disclosure">التطبيق مش متوصل بالإنترنت. لكن لو تليفونك مش بيفهم الكلام على الجهاز، أندرويد بيبعت الصوت لخدمة جوجل للتعرف على الكلام.</string>
     <string name="mic_permission_denied">محتاج إذن الميكروفون عشان أسمعك.</string>
     <string name="home_reminders_title">التذكيرات</string>
     <string name="home_reminders_more">+%1$d كمان</string>
 
     <string name="home_today_title">النهاردة</string>
     <string name="home_today_empty">مفيش حاجة متجدولة النهاردة.</string>
-    <string name="home_footer">نسخة 0.2.0 · مفتوحة المصدر بترخيص Apache 2.0</string>
+    <string name="home_footer">نسخة 0.3.0 · مفتوحة المصدر بترخيص Apache 2.0</string>
 
     <string name="chat_title">سند</string>
     <string name="chat_input_hint">اكتب رسالة</string>
@@ -42,5 +43,33 @@
     <string name="chat_engine_placeholder">ده رد مؤقت. التطبيق شغال أوفلاين بالكامل، ولسه مش متوصل بمحرك مساعد حقيقي.</string>
 
     <string name="action_send">إرسال</string>
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_model_toggle">استخدم الموديل</string>
+    <string name="settings_model_toggle_hint">التذكيرات بتشتغل من غير أي مفتاح. الموديل بيضيف المحادثة الحرة.</string>
+    <string name="settings_key_title">مفتاح Gemini</string>
+    <string name="settings_key_hint">الصق المفتاح هنا</string>
+    <string name="settings_key_help">هات مفتاح مجاني من aistudio.google.com. بيتخزن مشفر على التليفون، وبيتبعت لجوجل بس.</string>
+    <string name="settings_model_title">الموديل</string>
+    <string name="settings_save">حفظ</string>
+    <string name="settings_saved">اتحفظ</string>
+    <string name="settings_clear">امسح المفتاح</string>
+    <string name="settings_offline_title">النسخة دي أوفلاين</string>
+    <string name="settings_offline_body">النسخة دي مش بتوصل بالإنترنت خالص، فمفيش مفتاح هنا. نزّل نسخة الأونلاين من نفس التطبيق عشان تشغل الموديل.</string>
+    <string name="settings_privacy">من غير مفتاح التطبيق مش بيبعت أي حاجة لأي مكان. بمفتاح، اللي بتكتبه في المحادثة بس هو اللي بيروح لجوجل، ومعاه مواعيد التذكيرات كسياق.</string>
+    <string name="engine_key_missing">محتاج مفتاح الأول. افتح الإعدادات وحط مفتاحك.</string>
+    <string name="engine_key_rejected">المفتاح مش مقبول. راجع المفتاح في الإعدادات.</string>
+    <string name="engine_rate_limited">وصلت لحد الاستخدام المجاني دلوقتي. جرب تاني بعد شوية.</string>
+    <string name="engine_network_error">مش قادر أوصل للسيرفر. اتأكد من النت.</string>
+    <string name="engine_empty_reply">رجع فاضي. جرب تاني.</string>
+    <string name="action_settings">الإعدادات</string>
+
+    <string name="provider_gemini">جوجل Gemini</string>
+    <string name="provider_groq">Groq</string>
+    <string name="provider_openrouter">OpenRouter</string>
+    <string name="settings_key_for">مفتاح %1$s</string>
+    <string name="settings_usage">%1$d من %2$d النهاردة</string>
+    <string name="settings_free_note">كل المزودين هنا ليهم استخدام مجاني. التطبيق بيوقف لوحده لما حد الاستخدام اليومي يخلص وبيحوّل للتالي. ومش بيدفع أي حاجة أبدًا.</string>
+    <string name="engine_all_exhausted">الاستخدام المجاني بتاع النهاردة خلص، أو مفيش اتصال. وهفضل أحطلك تذكيرات وأقراها لحد بكرة.</string>
+
     <string name="action_back">رجوع</string>
 </resources>

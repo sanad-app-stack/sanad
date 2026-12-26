@@ -18,8 +18,12 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.sanad.R
@@ -45,6 +49,7 @@ fun HomeScreen(
     onStartChat: () -> Unit,
     onSuggestion: (String) -> Unit,
     onOpenReminders: () -> Unit,
+    onOpenSettings: () -> Unit,
     reminders: List<Reminder>,
     modifier: Modifier = Modifier,
 ) {
@@ -55,7 +60,10 @@ fun HomeScreen(
         hour < 18 -> stringResource(R.string.greeting_afternoon)
         else -> stringResource(R.string.greeting_evening)
     }
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val context = LocalContext.current
+    // The locale the app is actually displaying in, so Arabic screens never
+    // show an English date and English screens never show an Arabic one.
+    val locale = remember(context) { context.resources.configuration.locales[0] }
     val today = remember(locale) {
         runCatching {
             LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale))
@@ -72,14 +80,25 @@ fun HomeScreen(
     ) {
         Spacer(Modifier.height(20.dp))
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             SanadMark(size = 36.dp)
             Spacer(Modifier.width(10.dp))
             Text(
                 text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
             )
+            IconButton(onClick = onOpenSettings) {
+                Icon(
+                    imageVector = Icons.Filled.Settings,
+                    contentDescription = stringResource(R.string.action_settings),
+                    tint = colors.onSurfaceVariant,
+                )
+            }
         }
 
         Spacer(Modifier.height(36.dp))
@@ -201,7 +220,8 @@ private fun SuggestionPill(text: String, onClick: () -> Unit) {
 private fun RemindersCard(reminders: List<Reminder>, onOpen: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(24.dp)
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val context = LocalContext.current
+    val locale = remember(context) { context.resources.configuration.locales[0] }
     val formatter = remember(locale) {
         DateTimeFormatter.ofPattern("EEEE d MMMM · h:mm a", locale)
     }

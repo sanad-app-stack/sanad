@@ -8,25 +8,38 @@ import java.util.Locale
  * Reads replies out loud with the phone's own speech engine. Free, offline,
  * and no permission. If the phone has no voice for the app language it falls
  * back to English rather than staying silent.
+ *
+ * The engine is created on the first spoken word, not when the screen opens,
+ * so nothing heavy happens on a screen that may never speak.
  */
-class Speaker(context: Context) {
+class Speaker(private val context: Context) {
 
     private var engine: TextToSpeech? = null
     private var ready = false
     private var language: Locale = Locale.getDefault()
-
-    init {
-        engine = TextToSpeech(context.applicationContext) { status ->
-            ready = status == TextToSpeech.SUCCESS
-            if (ready) applyLanguage()
-        }
-    }
+    private var pending: Pair<String, Locale>? = null
 
     fun speak(text: String, spokenLocale: Locale = Locale.getDefault()) {
-        language = spokenLocale
+        val existing = engine
+        if (existing == null) {
+            pending = text to spokenLocale
+            engine = TextToSpeech(context.applicationContext) { status ->
+                ready = status == TextToSpeech.SUCCESS
+                if (ready) {
+                    pending?.let { (queued, locale) ->
+                        language = locale
+                        applyLanguage()
+                        engine?.speak(queued, TextToSpeech.QUEUE_FLUSH, null, "sanad-reply")
+                    }
+                }
+                pending = null
+            }
+            return
+        }
         if (!ready) return
+        language = spokenLocale
         applyLanguage()
-        engine?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sanad-reply")
+        existing.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sanad-reply")
     }
 
     private fun applyLanguage() {
@@ -42,5 +55,6 @@ class Speaker(context: Context) {
         engine?.shutdown()
         engine = null
         ready = false
+        pending = null
     }
 }

@@ -1,34 +1,32 @@
 package app.sanad.assistant
 
 import app.sanad.reminders.AlarmScheduler
+import app.sanad.reminders.ReminderFormatter
 import app.sanad.reminders.ReminderStore
 import app.sanad.reminders.TimeParser
 import kotlinx.coroutines.delay
-import java.time.Instant
-import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
  * The engine that works with no key, no network and no model.
  *
  * It understands reminder phrases, stores them, schedules the system alarm and
- * answers. Anything it does not understand gets an honest reply about what it
- * can and cannot do, never a pretend conversation.
+ * answers. Anything it does not understand is left to the caller, which either
+ * hands it to the model or says plainly what the app can do.
  */
 class LocalEngine(
     private val store: ReminderStore,
     private val scheduler: AlarmScheduler,
-    private val capabilityNote: String,
-    private val createdTemplate: String,
-    private val locale: Locale = Locale.getDefault(),
+    private val strings: EngineStrings,
+    private val locale: Locale,
 ) : AssistantEngine {
 
-    override suspend fun reply(prompt: String): String {
-        delay(250)
+    fun capabilityNote(): String = strings.capabilityNote
 
-        val parsed = TimeParser.parse(prompt, ZonedDateTime.now()) ?: return capabilityNote
+    /** Returns a reply when the message is a reminder, or null when it is not. */
+    suspend fun tryReply(prompt: String): String? {
+        val parsed = TimeParser.parse(prompt, ZonedDateTime.now()) ?: return null
 
         val reminder = store.add(
             title = reminderTitle(prompt),
@@ -36,11 +34,12 @@ class LocalEngine(
         )
         scheduler.schedule(reminder)
 
-        val formatted = Instant.ofEpochMilli(reminder.atMillis)
-            .atZone(ZoneId.systemDefault())
-            .format(DateTimeFormatter.ofPattern("EEEE d MMMM · h:mm a", locale))
-        return createdTemplate.format(formatted)
+        delay(150)
+        return strings.reminderCreated.format(ReminderFormatter.format(reminder.atMillis, locale))
     }
+
+    override suspend fun reply(prompt: String): String =
+        tryReply(prompt) ?: strings.capabilityNote
 
     private fun reminderTitle(prompt: String): String {
         val cleaned = prompt.trim()

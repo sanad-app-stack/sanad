@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only the online flavour can reach the network. The offline build has no
+         INTERNET permission at all, so it cannot, whatever the code says. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

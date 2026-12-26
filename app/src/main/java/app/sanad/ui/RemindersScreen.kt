@@ -41,7 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -65,7 +65,8 @@ fun RemindersScreen(
     initialDraft: String = "",
 ) {
     val colors = MaterialTheme.colorScheme
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val context = LocalContext.current
+    val locale = remember(context) { context.resources.configuration.locales[0] }
     var adding by remember { mutableStateOf(initialAdding) }
     var draft by remember { mutableStateOf(initialDraft) }
 

@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import app.sanad.assistant.SettingsStore
 import app.sanad.reminders.AlarmScheduler
 import app.sanad.reminders.Reminder
 import app.sanad.reminders.ReminderStore
@@ -20,12 +21,14 @@ import app.sanad.reminders.ReminderStore
 private const val ROUTE_HOME = "home"
 private const val ROUTE_CHAT = "chat"
 private const val ROUTE_REMINDERS = "reminders"
+private const val ROUTE_SETTINGS = "settings"
 
 @Composable
 fun SanadApp() {
     val context = LocalContext.current
     val store = remember { ReminderStore(context.applicationContext) }
     val scheduler = remember { AlarmScheduler(context.applicationContext) }
+    val settings = remember { SettingsStore(context.applicationContext) }
 
     var route by rememberSaveable { mutableStateOf(ROUTE_HOME) }
     var pendingPrompt by rememberSaveable { mutableStateOf<String?>(null) }
@@ -57,6 +60,7 @@ fun SanadApp() {
                 initialPrompt = pendingPrompt,
                 store = store,
                 scheduler = scheduler,
+                settings = settings,
                 onReminderChanged = { refresh() },
             )
 
@@ -75,6 +79,11 @@ fun SanadApp() {
                 onBack = { route = ROUTE_HOME },
             )
 
+            ROUTE_SETTINGS -> SettingsScreen(
+                settings = settings,
+                onBack = { route = ROUTE_HOME },
+            )
+
             else -> HomeScreen(
                 onStartChat = {
                     pendingPrompt = null
@@ -85,6 +94,7 @@ fun SanadApp() {
                     route = ROUTE_CHAT
                 },
                 onOpenReminders = { route = ROUTE_REMINDERS },
+                onOpenSettings = { route = ROUTE_SETTINGS },
                 reminders = reminders,
             )
         }
