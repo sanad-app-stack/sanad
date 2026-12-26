@@ -223,7 +223,7 @@ private fun RemindersCard(reminders: List<Reminder>, onOpen: () -> Unit) {
     val context = LocalContext.current
     val locale = remember(context) { context.resources.configuration.locales[0] }
     val formatter = remember(locale) {
-        DateTimeFormatter.ofPattern("EEEE d MMMM · h:mm a", locale)
+        DateTimeFormatter.ofPattern("EEEE d MMMM yyyy · h:mm a", locale)
     }
 
     val next = reminders.firstOrNull()

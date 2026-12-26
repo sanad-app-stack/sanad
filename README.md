@@ -103,7 +103,7 @@ The screens render to PNG on the JVM with Paparazzi, no emulator needed:
 ```
 app/src/main/java/app/sanad/
   MainActivity.kt          entry point
-  assistant/               engines: local reminders, Gemini, OpenAI-compatible,
+  assistant/               engines: local reminders, OpenAI-compatible providers,
                            the provider router with daily caps, the speaker
   reminders/               SQLite store, alarms, notification, time parser
   ui/                      home, chat, reminders, settings, theme

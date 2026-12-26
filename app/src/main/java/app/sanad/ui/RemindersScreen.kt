@@ -72,7 +72,7 @@ fun RemindersScreen(
 
     val parsed = remember(draft) { TimeParser.parse(draft) }
     val formatter = remember(locale) {
-        DateTimeFormatter.ofPattern("EEEE d MMMM · h:mm a", locale)
+        DateTimeFormatter.ofPattern("EEEE d MMMM yyyy · h:mm a", locale)
     }
 
     BackHandler(onBack = onBack)

@@ -16,7 +16,6 @@ class ProviderRouter(
 ) : AssistantEngine {
 
     private val engines: Map<ProviderId, AssistantEngine> = mapOf(
-        ProviderId.GEMINI to GeminiEngine(settings, ProviderId.GEMINI, systemPrompt),
         ProviderId.GROQ to OpenAiEngine(
             baseUrl = "https://api.groq.com/openai/v1",
             settings = settings,

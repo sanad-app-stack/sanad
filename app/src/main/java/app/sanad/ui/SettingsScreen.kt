@@ -172,7 +172,6 @@ private fun ProviderCard(provider: ProviderId, settings: SettingsStore) {
     val colors = MaterialTheme.colorScheme
     val label = stringResource(
         when (provider) {
-            ProviderId.GEMINI -> R.string.provider_gemini
             ProviderId.GROQ -> R.string.provider_groq
             ProviderId.OPENROUTER -> R.string.provider_openrouter
         },

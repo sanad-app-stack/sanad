@@ -46,7 +46,7 @@
     <string name="settings_title">Settings</string>
     <string name="settings_model_toggle">Use the model</string>
     <string name="settings_model_toggle_hint">Reminders work with no key at all. The model adds open conversation.</string>
-    <string name="settings_key_title">Gemini API key</string>
+    <string name="settings_key_title">API key</string>
     <string name="settings_key_hint">Paste your key</string>
     <string name="settings_key_help">Get a free key at aistudio.google.com. It is stored encrypted on this phone and only sent to Google.</string>
     <string name="settings_model_title">Model</string>
@@ -62,8 +62,6 @@
     <string name="engine_network_error">I cannot reach the server. Check the connection.</string>
     <string name="engine_empty_reply">It came back empty. Try again.</string>
     <string name="action_settings">Settings</string>
-
-    <string name="provider_gemini">Google Gemini</string>
     <string name="provider_groq">Groq</string>
     <string name="provider_openrouter">OpenRouter</string>
     <string name="settings_key_for">%1$s key</string>

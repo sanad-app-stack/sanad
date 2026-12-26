@@ -13,7 +13,6 @@ class ProviderUnavailableException : Exception()
  * provider changes its free tier without telling anyone.
  */
 enum class ProviderId(val storageKey: String, val dailyCap: Int, val defaultModel: String) {
-    GEMINI("gemini", 200, "gemini-3.5-flash-lite"),
     GROQ("groq", 1000, "llama-3.3-70b-versatile"),
     OPENROUTER("openrouter", 50, "meta-llama/llama-3.3-70b-instruct:free"),
 }

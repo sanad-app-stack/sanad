@@ -46,7 +46,7 @@
     <string name="settings_title">الإعدادات</string>
     <string name="settings_model_toggle">استخدم الموديل</string>
     <string name="settings_model_toggle_hint">التذكيرات بتشتغل من غير أي مفتاح. الموديل بيضيف المحادثة الحرة.</string>
-    <string name="settings_key_title">مفتاح Gemini</string>
+    <string name="settings_key_title">مفتاح الـ API</string>
     <string name="settings_key_hint">الصق المفتاح هنا</string>
     <string name="settings_key_help">هات مفتاح مجاني من aistudio.google.com. بيتخزن مشفر على التليفون، وبيتبعت لجوجل بس.</string>
     <string name="settings_model_title">الموديل</string>
@@ -62,8 +62,6 @@
     <string name="engine_network_error">مش قادر أوصل للسيرفر. اتأكد من النت.</string>
     <string name="engine_empty_reply">رجع فاضي. جرب تاني.</string>
     <string name="action_settings">الإعدادات</string>
-
-    <string name="provider_gemini">جوجل Gemini</string>
     <string name="provider_groq">Groq</string>
     <string name="provider_openrouter">OpenRouter</string>
     <string name="settings_key_for">مفتاح %1$s</string>
