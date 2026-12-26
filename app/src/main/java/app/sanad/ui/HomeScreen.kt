@@ -28,12 +28,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.sanad.R
+import app.sanad.reminders.Reminder
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -41,6 +44,8 @@ import java.util.Locale
 fun HomeScreen(
     onStartChat: () -> Unit,
     onSuggestion: (String) -> Unit,
+    onOpenReminders: () -> Unit,
+    reminders: List<Reminder>,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -50,9 +55,10 @@ fun HomeScreen(
         hour < 18 -> stringResource(R.string.greeting_afternoon)
         else -> stringResource(R.string.greeting_evening)
     }
-    val today = remember {
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val today = remember(locale) {
         runCatching {
-            LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault()))
+            LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale))
         }.getOrDefault("")
     }
 
@@ -100,7 +106,7 @@ fun HomeScreen(
 
         Spacer(Modifier.height(16.dp))
 
-        TodayCard()
+        RemindersCard(reminders = reminders, onOpen = onOpenReminders)
 
         Spacer(Modifier.height(32.dp))
 
@@ -123,11 +129,7 @@ private fun HeroCard(onStartChat: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(colors.primaryContainer, colors.surface),
-                ),
-            )
+            .background(Brush.verticalGradient(listOf(colors.primaryContainer, colors.surface)))
             .border(1.dp, colors.outline.copy(alpha = 0.7f), shape)
             .padding(24.dp),
     ) {
@@ -196,9 +198,18 @@ private fun SuggestionPill(text: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun TodayCard() {
+private fun RemindersCard(reminders: List<Reminder>, onOpen: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(24.dp)
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val formatter = remember(locale) {
+        DateTimeFormatter.ofPattern("EEEE d MMMM · h:mm a", locale)
+    }
+
+    val next = reminders.firstOrNull()
+    val nextLabel = next?.let {
+        Instant.ofEpochMilli(it.atMillis).atZone(ZoneId.systemDefault()).format(formatter)
+    }
 
     Column(
         modifier = Modifier
@@ -206,18 +217,37 @@ private fun TodayCard() {
             .clip(shape)
             .background(colors.surface)
             .border(1.dp, colors.outline.copy(alpha = 0.7f), shape)
+            .clickable(onClick = onOpen)
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            text = stringResource(R.string.home_today_title),
+            text = stringResource(R.string.home_reminders_title),
             style = MaterialTheme.typography.titleMedium,
             color = colors.onSurface,
         )
-        Text(
-            text = stringResource(R.string.home_today_empty),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onSurfaceVariant,
-        )
+        if (next == null) {
+            Text(
+                text = stringResource(R.string.home_today_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+            )
+        } else {
+            Text(
+                text = next.title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurface,
+            )
+            Text(
+                text = nextLabel.orEmpty() +
+                    if (reminders.size > 1) {
+                        "  " + stringResource(R.string.home_reminders_more, reminders.size - 1)
+                    } else {
+                        ""
+                    },
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+            )
+        }
     }
 }

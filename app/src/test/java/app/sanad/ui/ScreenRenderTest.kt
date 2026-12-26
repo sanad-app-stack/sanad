@@ -2,9 +2,12 @@ package app.sanad.ui
 
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import app.sanad.reminders.Reminder
 import app.sanad.ui.theme.SanadTheme
 import org.junit.Rule
 import org.junit.Test
+import java.time.ZonedDateTime
+import java.util.Locale
 
 /**
  * Renders the screens to PNG on the JVM with Paparazzi (Android layoutlib).
@@ -22,23 +25,60 @@ class ScreenRenderTest {
         theme = "android:Theme.Material.Light.NoActionBar",
     )
 
+    private fun sampleReminders(): List<Reminder> {
+        val base = ZonedDateTime.now().plusHours(3)
+        return listOf(
+            Reminder(1, "أشرب مية", base.toInstant().toEpochMilli()),
+            Reminder(2, "مكالمة مع د. أحمد", base.plusDays(1).toInstant().toEpochMilli()),
+            Reminder(3, "أراجع درس بكرة", base.plusDays(2).toInstant().toEpochMilli()),
+        )
+    }
+
     @Test
     fun homeScreenArabic() {
-        java.util.Locale.setDefault(java.util.Locale.forLanguageTag("ar-EG"))
+        Locale.setDefault(Locale.forLanguageTag("ar-EG"))
         paparazzi.snapshot(name = "home-ar") {
             SanadTheme(darkTheme = false) {
-                HomeScreen(onStartChat = {}, onSuggestion = {})
+                HomeScreen(
+                    onStartChat = {},
+                    onSuggestion = {},
+                    onOpenReminders = {},
+                    reminders = sampleReminders(),
+                )
             }
         }
     }
 
     @Test
     fun homeScreenEnglish() {
-        java.util.Locale.setDefault(java.util.Locale.forLanguageTag("en-US"))
+        Locale.setDefault(Locale.forLanguageTag("en-US"))
         paparazzi.unsafeUpdateConfig(DeviceConfig.PIXEL_6.copy(locale = "en-rUS", softButtons = false))
         paparazzi.snapshot(name = "home-en") {
             SanadTheme(darkTheme = false) {
-                HomeScreen(onStartChat = {}, onSuggestion = {})
+                HomeScreen(
+                    onStartChat = {},
+                    onSuggestion = {},
+                    onOpenReminders = {},
+                    reminders = emptyList(),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun remindersArabic() {
+        Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+        paparazzi.unsafeUpdateConfig(DeviceConfig.PIXEL_6.copy(locale = "ar-rEG", softButtons = false))
+        paparazzi.snapshot(name = "reminders-ar") {
+            SanadTheme(darkTheme = false) {
+                RemindersScreen(
+                    reminders = sampleReminders(),
+                    onAdd = { _, _ -> },
+                    onDelete = {},
+                    onBack = {},
+                    initialAdding = true,
+                    initialDraft = "فكرني أشرب مية بكرة الساعة ٥",
+                )
             }
         }
     }

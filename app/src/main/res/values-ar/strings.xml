@@ -13,13 +13,32 @@
     <string name="home_suggestion_today">إيه اللي عندي النهاردة؟</string>
     <string name="home_suggestion_plan">ساعدني أخطط يومي</string>
 
+    <string name="reminders_title">التذكيرات</string>
+    <string name="reminders_empty">مفيش تذكيرات لسه. جرب: فكرني بكرة الساعة ٥.</string>
+    <string name="reminder_add">أضف تذكير</string>
+    <string name="reminder_field_hint">فكرني بكرة الساعة ٥</string>
+    <string name="reminder_save">حفظ</string>
+    <string name="reminder_cancel">إلغاء</string>
+    <string name="reminder_delete">حذف</string>
+    <string name="reminder_parsed">هفكرك %1$s</string>
+    <string name="reminder_parse_failed">مش لاقي وقت. جرب: بكرة الساعة ٥، أو بعد ساعتين.</string>
+    <string name="reminder_created">تمام، هفكرك %1$s.</string>
+    <string name="notification_title">تذكير</string>
+    <string name="notification_channel_name">التذكيرات</string>
+    <string name="notification_channel_description">تنبيهات التذكيرات اللي بتحددها</string>
+    <string name="capability_note">أقدر أحطلك تذكيرات وأقراها لك، لكن مش أقدر أتكلم معاك بحرية لحد ما تضيف مفتاح من الإعدادات.</string>
+    <string name="action_mic">اتكلم</string>
+    <string name="mic_permission_denied">محتاج إذن الميكروفون عشان أسمعك.</string>
+    <string name="home_reminders_title">التذكيرات</string>
+    <string name="home_reminders_more">+%1$d كمان</string>
+
     <string name="home_today_title">النهاردة</string>
     <string name="home_today_empty">مفيش حاجة متجدولة النهاردة.</string>
-    <string name="home_footer">نسخة 0.1.0 · مفتوحة المصدر بترخيص Apache 2.0</string>
+    <string name="home_footer">نسخة 0.2.0 · مفتوحة المصدر بترخيص Apache 2.0</string>
 
     <string name="chat_title">سند</string>
     <string name="chat_input_hint">اكتب رسالة</string>
-    <string name="chat_empty_state">اكتب أي حاجة. دي أول نسخة، فالردود لسه شكل مؤقت.</string>
+    <string name="chat_empty_state">اكتب أو اتكلم. أقدر أفكرك بمواعيدك وأقراها لك.</string>
     <string name="chat_engine_placeholder">ده رد مؤقت. التطبيق شغال أوفلاين بالكامل، ولسه مش متوصل بمحرك مساعد حقيقي.</string>
 
     <string name="action_send">إرسال</string>

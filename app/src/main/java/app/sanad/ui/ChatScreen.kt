@@ -1,11 +1,20 @@
 package app.sanad.ui
 
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.speech.RecognizerIntent
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -38,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -49,34 +59,64 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import app.sanad.R
-import app.sanad.assistant.AssistantEngine
-import app.sanad.assistant.OfflineEngine
+import app.sanad.assistant.LocalEngine
+import app.sanad.assistant.Speaker
+import app.sanad.reminders.AlarmScheduler
+import app.sanad.reminders.ReminderStore
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 data class ChatMessage(val text: String, val fromUser: Boolean)
 
 @Composable
 fun ChatScreen(
     onBack: () -> Unit,
+    store: ReminderStore,
+    scheduler: AlarmScheduler,
+    onReminderChanged: () -> Unit,
     initialPrompt: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val context = LocalContext.current
-    val engine: AssistantEngine = remember {
-        OfflineEngine(placeholderReply = context.getString(R.string.chat_engine_placeholder))
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+
+    val capabilityNote = stringResource(R.string.capability_note)
+    val createdTemplate = stringResource(R.string.reminder_created)
+    val micDenied = stringResource(R.string.mic_permission_denied)
+    val micLabel = stringResource(R.string.action_mic)
+
+    val engine = remember(capabilityNote, createdTemplate) {
+        LocalEngine(
+            store = store,
+            scheduler = scheduler,
+            capabilityNote = capabilityNote,
+            createdTemplate = createdTemplate,
+            locale = locale,
+        )
+    }
+    val speaker = remember { Speaker(context) }
+    DisposableEffect(Unit) {
+        onDispose { speaker.shutdown() }
     }
 
     val messages = remember { mutableStateListOf<ChatMessage>() }
     var input by rememberSaveable { mutableStateOf("") }
     var thinking by remember { mutableStateOf(false) }
+    var hint by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
 
@@ -92,6 +132,39 @@ fun ChatScreen(
             val reply = engine.reply(text)
             messages.add(ChatMessage(text = reply, fromUser = false))
             thinking = false
+            onReminderChanged()
+            speaker.speak(reply, locale)
+        }
+    }
+
+    val recognizer = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val spoken = result.data
+                ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                ?.firstOrNull()
+            if (!spoken.isNullOrBlank()) input = spoken
+        }
+    }
+
+    fun listen() {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale.toLanguageTag())
+            putExtra(RecognizerIntent.EXTRA_PROMPT, micLabel)
+        }
+        runCatching { recognizer.launch(intent) }
+            .onFailure { hint = null }
+    }
+
+    val micPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            listen()
+        } else {
+            hint = micDenied
         }
     }
 
@@ -103,6 +176,8 @@ fun ChatScreen(
             val reply = engine.reply(prompt)
             messages.add(ChatMessage(text = reply, fromUser = false))
             thinking = false
+            onReminderChanged()
+            speaker.speak(reply, locale)
         }
     }
 
@@ -164,18 +239,22 @@ fun ChatScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    start = 20.dp,
-                    end = 20.dp,
-                    top = 12.dp,
-                    bottom = 12.dp,
-                ),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 itemsIndexed(messages) { _, message ->
                     MessageBubble(message)
                 }
             }
+        }
+
+        hint?.let { text ->
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+            )
         }
 
         Row(
@@ -210,7 +289,25 @@ fun ChatScreen(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { send() }),
             )
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(8.dp))
+            FilledIconButton(
+                onClick = {
+                    val granted = ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.RECORD_AUDIO,
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (granted) listen() else micPermission.launch(Manifest.permission.RECORD_AUDIO)
+                },
+                modifier = Modifier.size(52.dp),
+                shape = CircleShape,
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = colors.surfaceVariant,
+                    contentColor = colors.primary,
+                ),
+            ) {
+                MicIcon(tint = colors.primary)
+            }
+            Spacer(Modifier.width(8.dp))
             FilledIconButton(
                 onClick = { send() },
                 enabled = input.isNotBlank() && !thinking,
@@ -230,6 +327,35 @@ fun ChatScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun MicIcon(tint: Color) {
+    Canvas(Modifier.size(20.dp)) {
+        val w = size.width
+        val h = size.height
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.34f, h * 0.04f),
+            size = Size(w * 0.32f, h * 0.50f),
+            cornerRadius = CornerRadius(w * 0.16f, w * 0.16f),
+        )
+        drawArc(
+            color = tint,
+            startAngle = 0f,
+            sweepAngle = 180f,
+            useCenter = false,
+            topLeft = Offset(w * 0.16f, h * 0.22f),
+            size = Size(w * 0.68f, h * 0.52f),
+            style = Stroke(width = w * 0.09f),
+        )
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.5f, h * 0.74f),
+            end = Offset(w * 0.5f, h * 0.94f),
+            strokeWidth = w * 0.09f,
+        )
     }
 }
 
